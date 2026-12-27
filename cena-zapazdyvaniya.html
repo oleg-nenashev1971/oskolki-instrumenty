@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цена запаздывания управления</title>
+<style>
+:root{--bg:#f4f6f9;--fg:#1d2733;--panel:#fff;--card:#F3F6FA;--line:#d4dae2;--navy:#16213E;--navy2:#1E2761;
+  --mute:#6B7A86;--g:#2E9E5B;--gb:#e2f3e4;--y:#B7791F;--yb:#fff5e2;--r:#D64545;--rb:#fdeaea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}
+header .sub{font-size:13px;opacity:.85;margin-top:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 20px 40px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+.lead{color:var(--mute);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.fld{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.fld label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+.fld input{width:100%;font:600 17px/1.2 "Segoe UI";padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--fg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card .k{font-size:12.5px;color:var(--mute)}
+.card .v{font:700 22px/1.25 "Segoe UI";color:var(--navy2)}
+.card .u{font-size:12.5px;color:var(--mute)}
+.verdict{border-left:4px solid var(--navy);background:var(--card);padding:10px 12px;border-radius:0 6px 6px 0;margin:10px 0}
+.verdict.g{border-left-color:var(--g);background:var(--gb)}
+.verdict.y{border-left-color:var(--y);background:var(--yb)}
+.verdict.r{border-left-color:var(--r);background:var(--rb)}
+.verdict b{display:block;font-size:16px;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.cur{background:#eef4ff;font-weight:700}
+.foot{font-size:12.5px;color:var(--mute);margin-top:16px}
+.box{border-left:4px solid var(--navy2);background:var(--card);padding:8px 12px;border-radius:0 6px 6px 0;margin:10px 0;break-inside:avoid}
+@media print{body{background:#fff}header{background:#fff;color:#000;border-bottom:2px solid #000}.row{display:none}}
+</style></head>
+<body>
+<header>
+  <h1>Цена запаздывания управления</h1>
+  <div class="sub">Инструмент к статье «Осколки». Сколько выпуска забирает время от сбоя до действия — и каким темпом придётся догонять.</div>
+</header>
+<div class="wrap">
+
+<div class="panel">
+  <div class="row">
+    <span>Подставьте свои числа. Поля можно менять — расчёт идёт сразу.</span>
+    <button class="btn" id="reset">Вернуть условные числа</button>
+    <button class="btn" onclick="window.print()">Печать</button>
+  </div>
+</div>
+
+<h2 style="font-size:17px;color:var(--navy);margin:14px 0 8px">Шаг 1. Три времени и темп</h2>
+<div class="grid">
+  <div class="fld"><label>Плановый темп потока, ед./ч</label><input id="p1" type="number" step="any" value="100"></div>
+  <div class="fld"><label>Темп после сбоя, ед./ч</label><input id="p2" type="number" step="any" value="60"></div>
+  <div class="fld"><label>От сбоя до сигнала (Тз), ч</label><input id="tz" type="number" step="any" value="1"></div>
+  <div class="fld"><label>От сигнала до решения (Тр), ч</label><input id="tr" type="number" step="any" value="0.5"></div>
+  <div class="fld"><label>От решения до действия (Ти), ч</label><input id="ti" type="number" step="any" value="0.5"></div>
+  <div class="fld"><label>Осталось до конца периода, ч</label><input id="rest" type="number" step="any" value="8"></div>
+  <div class="fld"><label>Цена единицы, ₽ (0 — не считать)</label><input id="price" type="number" step="any" value="0"></div>
+</div>
+
+<h2 style="font-size:17px;color:var(--navy);margin:18px 0 8px">Шаг 2. Что получается</h2>
+<div class="cards">
+  <div class="card"><div class="k">Полное запаздывание tу</div><div class="v" id="v-tu">—</div><div class="u">ч, Тз + Тр + Ти</div></div>
+  <div class="card"><div class="k">Потеря объёма</div><div class="v" id="v-loss">—</div><div class="u" id="u-loss">ед.</div></div>
+  <div class="card"><div class="k">Нужен прирост темпа</div><div class="v" id="v-dpi">—</div><div class="u">ед./ч сверх плана</div></div>
+  <div class="card"><div class="k">Это к плановому темпу</div><div class="v" id="v-pct">—</div><div class="u">% плана</div></div>
+</div>
+<div class="verdict" id="verdict"><b id="verdict-h">Считаем…</b><span id="verdict-t"></span></div>
+
+<h2 style="font-size:17px;color:var(--navy);margin:18px 0 8px">Шаг 3. Цена шага наблюдения</h2>
+<p class="lead">Сбой случается когда угодно, поэтому при шаге наблюдения N часов его в среднем замечают через N/2. Остальные два времени — ваши (Тр и Ти из шага 1).</p>
+<table id="tbl">
+  <thead><tr><th>Шаг наблюдения, ч</th><th class="n">Тз (в среднем)</th><th class="n">tу, ч</th><th class="n">Потеря, ед.</th><th class="n">Нужен прирост, ед./ч</th><th class="n">% плана</th><th>Статус</th></tr></thead>
+  <tbody id="tb"></tbody>
+</table>
+
+<div class="box"><b>Что это значит.</b> Чем реже смотрите на поток, тем больше объёма уходит в дыру до того, как о ней узнали, и тем круче надо догонять остаток периода. Чем чаще — тем дороже само управление: об этом вторая половина § 2.3 (печ. 91): «слишком частые регулировки лихорадят производство».</div>
+<div class="box"><b>Откуда формула.</b> Контур компенсации из книги: Абчук В. А., Лифшиц А. Л., Федулов А. А., Куштина Э. И. «Автоматизация управления» (М.: Радио и связь, 1984), § 2.3, печ. 90–91. Там Tу = Тз + Тр + Ти и условие «площадь выпуска вернулась к плановой». У авторов Π — производительность труда, здесь — темп потока: перенос с оговоркой.</div>
+<div class="box"><b>Числа на экране при открытии — условные, для примера.</b> Замените их своими: темп на выходе, темп после сбоя, три времени по журналу сбоев. Пока замера нет — это не расчёт, а упражнение.</div>
+
+<div class="foot">Инструмент к статье «Осколки». Один файл, работает без интернета и установки.</div>
+</div>
+<script>
+var DEF = {p1:100, p2:60, tz:1, tr:0.5, ti:0.5, rest:8, price:0};
+var KEY = 'cena_zapazdyvaniya_v1';
+var ids = ['p1','p2','tz','tr','ti','rest','price'];
+
+function num(id){ var v = parseFloat(document.getElementById(id).value.replace(',', '.')); return isFinite(v) ? v : 0; }
+function fmt(x, d){ if(!isFinite(x)) return '—'; var s = x.toFixed(d === undefined ? 1 : d); return s.replace('.', ','); }
+function save(){ try { var o = {}; ids.forEach(function(i){ o[i] = document.getElementById(i).value; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch(e){} }
+function load(){ try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if(o) ids.forEach(function(i){ if(o[i] !== undefined) document.getElementById(i).value = o[i]; }); } catch(e){} }
+
+function calc(){
+  var p1 = num('p1'), p2 = num('p2'), tz = num('tz'), tr = num('tr'), ti = num('ti'), rest = num('rest'), price = num('price');
+  var d = Math.max(0, p1 - p2);
+  var tu = tz + tr + ti;
+  var loss = d * tu;
+  var avail = rest - tu;
+  var dpi = avail > 0 ? loss / avail : NaN;
+  var pct = (isFinite(dpi) && p1 > 0) ? dpi / p1 * 100 : NaN;
+
+  document.getElementById('v-tu').textContent = fmt(tu, 2);
+  document.getElementById('v-loss').textContent = fmt(loss, 0);
+  document.getElementById('u-loss').textContent = price > 0 ? ('ед. = ' + fmt(loss * price, 0) + ' ₽') : 'ед.';
+  document.getElementById('v-dpi').textContent = isFinite(dpi) ? fmt(dpi, 1) : 'невозможно';
+  document.getElementById('v-pct').textContent = isFinite(pct) ? fmt(pct, 0) : '—';
+
+  var v = document.getElementById('verdict'), h = document.getElementById('verdict-h'), t = document.getElementById('verdict-t');
+  v.className = 'verdict';
+  if (d === 0) { h.textContent = 'Падения нет'; t.textContent = 'Плановый и фактический темп совпали — считать нечего.'; }
+  else if (avail <= 0) { v.className = 'verdict r'; h.textContent = 'Компенсация невозможна'; t.textContent = 'Запаздывание съело весь остаток периода: догонять нечем и некогда. Либо переносить срок, либо вводить ресурсы сверх плана.'; }
+  else if (pct > 50) { v.className = 'verdict r'; h.textContent = 'На грани'; t.textContent = 'Чтобы вернуть объём, нужен прирост ' + fmt(pct, 0) + ' % к плановому темпу на ' + fmt(avail, 1) + ' ч. Такой запас есть редко: это уже не управление, а аврал.'; }
+  else if (pct > 20) { v.className = 'verdict y'; h.textContent = 'Компенсируемо, но дорого'; t.textContent = 'Нужен прирост ' + fmt(pct, 0) + ' % к плану на ' + fmt(avail, 1) + ' ч. Проверьте, есть ли у вас такой запас мощности — и во что он обходится.'; }
+  else { v.className = 'verdict g'; h.textContent = 'Компенсируемо'; t.textContent = 'Нужен прирост ' + fmt(pct, 0) + ' % к плану на ' + fmt(avail, 1) + ' ч. Потеряно ' + fmt(loss, 0) + ' ед. — их и надо догнать.'; }
+
+  var steps = [0.5, 1, 2, 4, 8, 24], rows = '';
+  steps.forEach(function(s){
+    var tzs = s / 2, tus = tzs + tr + ti, losss = d * tus, avs = rest - tus;
+    var dpis = avs > 0 ? losss / avs : NaN, pcts = (isFinite(dpis) && p1 > 0) ? dpis / p1 * 100 : NaN;
+    var st = avs <= 0 ? 'невозможно' : (pcts > 50 ? 'на грани' : (pcts > 20 ? 'дорого' : 'компенсируемо'));
+    rows += '<tr' + (Math.abs(s - (tz * 2)) < 0.01 ? ' class="cur"' : '') + '><td class="n">' + fmt(s, 1) + '</td><td class="n">' + fmt(tzs, 1) +
+      '</td><td class="n">' + fmt(tus, 1) + '</td><td class="n">' + fmt(losss, 0) + '</td><td class="n">' + (isFinite(dpis) ? fmt(dpis, 1) : '—') +
+      '</td><td class="n">' + (isFinite(pcts) ? fmt(pcts, 0) : '—') + '</td><td>' + st + '</td></tr>';
+  });
+  document.getElementById('tb').innerHTML = rows;
+}
+
+ids.forEach(function(i){ document.getElementById(i).addEventListener('input', function(){ save(); calc(); }); });
+document.getElementById('reset').addEventListener('click', function(){ ids.forEach(function(i){ document.getElementById(i).value = DEF[i]; }); save(); calc(); });
+load(); calc();
+</script>
+</body></html>

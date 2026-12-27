@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контур АСУП: десять маяков «есть / нет»</title>
+<style>
+:root{--bg:#f4f6f9;--fg:#1d2733;--panel:#fff;--card:#F3F6FA;--line:#d4dae2;--navy:#16213E;--navy2:#1E2761;
+  --mute:#6B7A86;--g:#2E9E5B;--gb:#e2f3e4;--y:#B7791F;--yb:#fff5e2;--r:#D64545;--rb:#fdeaea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}
+header .sub{font-size:13px;opacity:.85;margin-top:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 20px 40px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+.lead{color:var(--mute);margin:0 0 10px}
+.blk{font-size:17px;color:var(--navy);margin:18px 0 8px}
+.blk small{font-weight:400;color:var(--mute);font-size:13px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.item.on{border-color:#9bd3ae;background:#f6fbf7}
+.itop{display:flex;gap:10px;align-items:flex-start}
+.num{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--navy2);color:#fff;font:700 13px/26px "Segoe UI";text-align:center}
+.item.on .num{background:var(--g)}
+.title{font-weight:700}
+.hint{margin:4px 0 0 36px;color:var(--r);font-size:13.5px;font-weight:600}
+.chk{display:inline-flex;gap:8px;align-items:center;margin:8px 0 0 36px;cursor:pointer;font-weight:600}
+.result{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px}
+.result h2{margin:0 0 4px;font-size:17px;color:var(--navy)}
+.res-name{font-size:20px;font-weight:700;color:var(--navy2)}
+.res-note{color:var(--mute);font-size:14px;margin-top:4px}
+.box{border-left:4px solid var(--navy);background:var(--card);padding:8px 12px;border-radius:0 6px 6px 0;margin:10px 0;break-inside:avoid}
+.box.y{border-left-color:var(--y);background:var(--yb)}
+.box.g{border-left-color:var(--g);background:var(--gb)}
+.box.r{border-left-color:var(--r);background:var(--rb)}
+.foot{font-size:12.5px;color:var(--mute);margin-top:16px}
+@media print{body{background:#fff}header{background:#fff;color:#000;border-bottom:2px solid #000}.row{display:none}}
+</style></head>
+<body>
+<header>
+  <h1>Контур АСУП: десять маяков «есть / нет»</h1>
+  <div class="sub">Инструмент к статье «Осколки». Проверьте за десять минут, есть ли у вас контур, в который можно встраивать ИИ, — или пока только зеркало для отчёта.</div>
+</header>
+<div class="wrap">
+
+<div class="panel">
+  <div class="row">
+    <span id="how-label">Отметьте то, что есть на вашем предприятии прямо сейчас.</span>
+    <button class="btn" id="reset">Сбросить отметки</button>
+    <button class="btn" onclick="window.print()">Печать</button>
+  </div>
+</div>
+
+<h2 class="blk">А. Хозяин вопроса <small>— тот, кто меняет решение по сигналу</small></h2>
+<div id="g-a"></div>
+
+<h2 class="blk">Б. База исходных данных <small>— то, на чём разбивается АСУП, если её нет</small></h2>
+<div id="g-b"></div>
+
+<h2 class="blk">В. Время контура <small>— от сбоя до действия</small></h2>
+<div id="g-v"></div>
+
+<div class="result" id="result">
+  <h2>Итог</h2>
+  <div class="res-name" id="res-name">пока не посчитано</div>
+  <div class="res-note" id="res-note">Отметьте маяки выше.</div>
+</div>
+
+<div class="box"><b>Порядок важности именно такой: А, Б, В.</b> Без хозяина вопроса данные никому не нужны — будет зеркало для отчёта. С хозяином, но без базы исходных данных — упрётесь в неё, как я упёрся в 2010 году. И только когда первые два блока стоят, имеет смысл мерить время контура.</div>
+<div class="box y"><b>Почему это «АСУП под другим именем».</b> Советскую АСУП заказывало министерство ради отчёта; сегодняшний контур заказывает себе директор ради решения. Содержимое то же — норма, маршрут, сигнал, действие; сменился хозяин.</div>
+
+<div class="foot">Источник: статья «Осколки» (статья «Осколки»). Один файл, работает без интернета и установки.</div>
+</div>
+<script>
+var G = {
+  a: [
+    ["Назван человек, который меняет решение по сигналу", "Нет — сигнал идёт в пустоту. АСУП без хозяина вопроса — это отчёт."],
+    ["Этот человек получает сигнал напрямую, без пересказа через три инстанции", "Нет — пересказ съедает время Тр и искажает факт. Это и есть запаздывание."],
+    ["Он может принять решение своей властью, без согласования наверху", "Нет — решение уходит в согласование: Тр растягивается до недель, и догонять будет нечем."]
+  ],
+  b: [
+    ["Нормы, маршруты и спецификации лежат в одном месте, с датой последнего изменения", "Нет — это не база исходных данных, а её осколки: каждый отдел помнит свою версию."],
+    ["У базы есть владелец — фамилия, а не «отдел»", "Нет — за актуальность не отвечает никто, и через год цифры снова разойдутся с цехом."],
+    ["Изменение процесса меняет запись в базе в тот же месяц", "Нет — база фиксирует вчерашний день, и решения принимаются по вчерашнему дню."]
+  ],
+  v: [
+    ["Время от сбоя до сигнала (Тз) известно из замера, а не из слова «сразу»", "Нет — шаг наблюдения задаёт потерю: пока не замерено, «сразу» стоит денег."],
+    ["Время от сигнала до решения (Тр) известно из замера", "Нет — считайте по журналу заявок и протоколов: это и есть цена управления."],
+    ["Время от решения до действия (Ти) известно из замера", "Нет — без него полное запаздывание не считается и компенсация не планируется."],
+    ["Потерянный объём считается в единицах и рублях и сравнивается с планом", "Нет — контур не замкнут: сравнить «догнали или нет» не с чем."]
+  ]
+};
+var KEY = 'kontur_asup_v1';
+var on = {};
+try { on = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { on = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) {} }
+
+var idx = 0;
+function block(key, gid){
+  var h = '';
+  G[key].forEach(function (it) {
+    idx += 1;
+    var n = idx, k = 'm' + n;
+    h += '<div class="item' + (on[k] ? ' on' : '') + '" id="' + key + '-' + n + '">' +
+      '<div class="itop"><span class="num">' + n + '</span><span class="title">' + it[0] + '</span></div>' +
+      '<label class="chk"><input type="checkbox" class="chk-m" data-n="' + k + '"' + (on[k] ? ' checked' : '') + '> есть</label>' +
+      (on[k] ? '' : '<div class="hint">' + it[1] + '</div>') +
+      '</div>';
+  });
+  document.getElementById(gid).innerHTML = h;
+}
+
+function count(key, base){
+  var c = 0; G[key].forEach(function (_, i) { if (on['m' + (base + i)]) c++; }); return c;
+}
+
+function render(){
+  idx = 0; block('a', 'g-a'); block('b', 'g-b'); block('v', 'g-v');
+
+  var ca = count('a', 1), cb = count('b', 4), cv = count('v', 7), total = ca + cb + cv;
+  var nm = document.getElementById('res-name'), nt = document.getElementById('res-note');
+  nm.textContent = 'маяков: ' + total + ' из 10 (хозяин ' + ca + '/3 · база ' + cb + '/3 · время ' + cv + '/4)';
+
+  if (total === 10) {
+    nt.textContent = 'Контур собран: есть хозяин, есть база исходных данных, время замерено. Теперь ИИ и любая новая система ложатся на живой контур, а не на воздух.';
+  } else if (ca < 2) {
+    nt.textContent = 'Хозяина вопроса нет. Пока так — любая система, хоть на бумаге, хоть с ИИ, останется зеркалом для отчёта: цифры есть, решение от них не меняется. Начните с пунктов 1–3.';
+  } else if (cb < 2) {
+    nt.textContent = 'Хозяин есть, база исходных данных не собрана. Это тот самый случай, на котором АСУП разбивается: её не во что грузить. Пункты 4–6 — до всякой покупки системы.';
+  } else if (cv < 3) {
+    nt.textContent = 'Хозяин и база есть, время контура не замерено. Вы не знаете, сколько стоит ваше запаздывание, — и не сможете показать, что контур замкнулся. Остались пункты 7–10.';
+  } else {
+    nt.textContent = 'Почти собран: не хватает ' + (10 - total) + ' маяка(ов) — посмотрите, какие не отмечены.';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.chk-m'), function (c) {
+    c.addEventListener('change', function () {
+      var k = c.getAttribute('data-n');
+      if (c.checked) on[k] = 1; else delete on[k];
+      save(); render();
+    });
+  });
+}
+document.getElementById('reset').addEventListener('click', function(){ on = {}; save(); render(); });
+render();
+</script>
+</body></html>
